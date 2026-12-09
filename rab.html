@@ -10,11 +10,16 @@
   <style>
     .only-print { display: none; }
     @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       .no-print { display: none !important; }
       .only-print { display: inline !important; }
+      .only-print-block { display: block !important; }
       body { background: #fff !important; color: #000 !important; }
       .print-box { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; }
-      input.print-input, textarea.print-input { border: none !important; padding: 0 !important; background: transparent !important; resize: none !important; }
+      input.print-input { border: none !important; padding: 0 !important; background: transparent !important; }
       @page { size: A4; margin: 12mm; }
     }
   </style>
@@ -127,8 +132,8 @@
           <input id="client-phone" type="text" placeholder="No. HP / WhatsApp Klien" class="print-input mt-1 w-full border-b border-slate-300 bg-transparent py-0.5 text-xs font-semibold text-slate-800 focus:outline-none" />
           <input id="doc-note" type="text" value="Garansi resmi unit 1-2 tahun &amp; garansi pemasangan." class="print-input mt-1 w-full border-b border-slate-300 bg-transparent py-0.5 text-xs text-slate-600 focus:outline-none" />
         </div>
-            </div>
-                  <!-- Tabel Rincian RAB -->
+      </div>
+            <!-- Tabel Rincian RAB -->
       <div class="mt-5 overflow-x-auto">
         <table class="w-full border-collapse text-left text-xs sm:text-sm">
           <thead>
@@ -150,9 +155,10 @@
       <div class="mt-5 flex flex-col sm:flex-row justify-between gap-4 border-t border-slate-200 pt-4">
         <div class="text-xs text-slate-600 sm:max-w-sm">
           <p class="font-bold text-[#0B2D6B]">Ketentuan Pembayaran:</p>
-          <textarea rows="3" class="print-input mt-1 w-full rounded border border-slate-200 p-1.5 text-xs text-slate-600 focus:outline-none">- DP 50% sebelum jadwal pengerjaan.
+          <textarea id="in-terms" rows="3" class="no-print mt-1 w-full rounded border border-slate-200 p-1.5 text-xs text-slate-600 focus:outline-none">- DP 50% sebelum jadwal pengerjaan.
 - Pelunasan setelah uji coba &amp; serah terima.
 - Penawaran berlaku 14 hari sejak diterbitkan.</textarea>
+          <div id="print-terms" class="only-print only-print-block mt-1 whitespace-pre-line text-xs text-slate-600 leading-relaxed"></div>
         </div>
 
         <div class="w-full sm:w-72 space-y-2 text-xs sm:text-sm">
@@ -162,7 +168,8 @@
           </div>
           <div class="flex items-center justify-between">
             <span class="text-slate-600">Diskon / Potongan (Rp):</span>
-            <input id="in-discount" type="number" min="0" value="0" class="print-input w-28 border-b border-slate-300 text-right font-bold text-red-600 focus:outline-none" />
+            <input id="in-discount" type="number" min="0" value="0" class="no-print w-28 border-b border-slate-300 text-right font-bold text-red-600 focus:outline-none" />
+            <span id="print-discount" class="only-print font-bold text-red-600">Rp 0</span>
           </div>
           <div class="flex justify-between border-t-2 border-[#0B2D6B] pt-2 text-base font-extrabold text-[#0B2D6B]">
             <span>TOTAL AKHIR:</span>
@@ -196,6 +203,9 @@
       const elSubtotal = document.getElementById("sum-subtotal");
       const elGrand = document.getElementById("sum-grand");
       const elDiscount = document.getElementById("in-discount");
+      const elPrintDiscount = document.getElementById("print-discount");
+      const elTerms = document.getElementById("in-terms");
+      const elPrintTerms = document.getElementById("print-terms");
 
       const now = new Date();
       const pad = (n) => String(n).padStart(2, "0");
@@ -205,11 +215,18 @@
       const rp = (n) => "Rp " + (Number(n) || 0).toLocaleString("id-ID");
       const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+      function syncTerms() {
+        if (elTerms && elPrintTerms) elPrintTerms.textContent = elTerms.value;
+      }
+      if (elTerms) elTerms.addEventListener("input", syncTerms);
+      syncTerms();
+
       function calcTotal() {
         let sub = 0;
         items.forEach((it) => { sub += (Number(it.qty) || 0) * (Number(it.price) || 0); });
         const disc = Math.max(0, Number(elDiscount.value) || 0);
         elSubtotal.textContent = rp(sub);
+        if (elPrintDiscount) elPrintDiscount.textContent = disc > 0 ? "- " + rp(disc) : "Rp 0";
         elGrand.textContent = rp(Math.max(0, sub - disc));
       }
 
@@ -230,7 +247,10 @@
               '</td>' +
               '<td class="px-3 py-2 text-center"><input data-idx="' + idx + '" data-field="qty" type="number" min="1" value="' + it.qty + '" class="print-input w-12 border-b border-slate-200 bg-transparent text-center font-bold focus:outline-none" /></td>' +
               '<td class="px-3 py-2 text-center"><input data-idx="' + idx + '" data-field="unit" type="text" value="' + esc(it.unit) + '" class="print-input w-14 border-b border-transparent focus:border-slate-300 bg-transparent text-center text-slate-600 focus:outline-none" /></td>' +
-              '<td class="px-3 py-2 text-right"><input data-idx="' + idx + '" data-field="price" type="number" min="0" value="' + it.price + '" class="print-input w-24 border-b border-slate-200 bg-transparent text-right font-semibold focus:outline-none" /></td>' +
+              '<td class="px-3 py-2 text-right">' +
+                '<input data-idx="' + idx + '" data-field="price" type="number" min="0" value="' + it.price + '" class="no-print w-24 border-b border-slate-200 bg-transparent text-right font-semibold focus:outline-none" />' +
+                '<span class="only-print font-semibold text-slate-800 row-price-' + idx + '">' + rp(it.price) + '</span>' +
+              '</td>' +
               '<td class="px-3 py-2 text-right font-bold text-[#0B2D6B] row-sub-' + idx + '">' + rp(rowTotal) + '</td>' +
               '<td class="no-print px-2 py-2 text-center"><button type="button" data-del="' + idx + '" class="text-red-500 font-bold hover:text-red-700">&times;</button></td>' +
             '</tr>'
@@ -248,6 +268,10 @@
         if (field === "desc") {
           const descEl = tbody.querySelector(".row-desc-" + i);
           if (descEl) descEl.textContent = items[i].desc;
+        }
+        if (field === "price") {
+          const priceEl = tbody.querySelector(".row-price-" + i);
+          if (priceEl) priceEl.textContent = rp(items[i].price);
         }
         const subEl = tbody.querySelector(".row-sub-" + i);
         if (subEl) subEl.textContent = rp((Number(items[i].qty) || 0) * (Number(items[i].price) || 0));
