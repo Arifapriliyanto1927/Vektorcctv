@@ -1,4 +1,5 @@
-user-agent: *
+User-agent: *
 Allow: /
+Disallow: /rab.html
 
 Sitemap: https://vektorcctv.my.id/sitemap.xml
