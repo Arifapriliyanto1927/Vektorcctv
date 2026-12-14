@@ -73,11 +73,22 @@
       background: var(--white);
       font-family: "DM Sans", sans-serif;
       line-height: 1.6;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
     }
 
     a { color: inherit; text-decoration: none; }
     img { max-width: 100%; display: block; }
+
+    /* Mencegah judul section tertutup sticky header saat diklik dari menu */
+    section[id],
+    div[id] {
+      scroll-margin-top: 84px;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
 
     .container {
       width: min(1140px, calc(100% - 40px));
@@ -111,6 +122,7 @@
       border-radius: 50%;
       background: var(--green);
       box-shadow: 0 0 0 4px rgba(32, 199, 122, 0.2);
+      flex-shrink: 0;
     }
 
     /* Navbar */
@@ -118,7 +130,7 @@
       position: sticky;
       top: 0;
       z-index: 25;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       border-bottom: 1px solid var(--line);
       backdrop-filter: blur(14px);
     }
@@ -148,6 +160,7 @@
       background: linear-gradient(135deg, #0b1220, #1b3150);
       border-radius: 13px;
       font-size: 20px;
+      flex-shrink: 0;
     }
 
     .brand small {
@@ -216,6 +229,8 @@
       border: 0;
       background: transparent;
       font-size: 26px;
+      line-height: 1;
+      padding: 6px;
       color: var(--navy);
       cursor: pointer;
     }
@@ -573,6 +588,7 @@
 
     .compare-card {
       position: relative;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       padding: 24px 20px 20px;
@@ -661,6 +677,7 @@
       content: "✓";
       color: var(--green-dark);
       font-weight: 800;
+      flex-shrink: 0;
     }
 
     .compare-card .btn {
@@ -677,14 +694,15 @@
       font-size: 13px;
     }
 
-    /* Portfolio & Credibility */
+    /* Portfolio & Credibility (Anti-Save & Watermark Protected) */
     .portfolio-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 20px;
     }
 
     .portfolio-card {
+      min-width: 0;
       overflow: hidden;
       border: 1px solid var(--line);
       border-radius: var(--radius);
@@ -694,7 +712,7 @@
 
     .portfolio-thumb {
       position: relative;
-      height: 210px;
+      height: 240px;
       background: linear-gradient(135deg, #13233a, #1d3554);
       display: grid;
       place-items: center;
@@ -703,6 +721,9 @@
       text-align: center;
       padding: 16px;
       overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     .portfolio-thumb img {
@@ -711,19 +732,63 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center 20%;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* Khusus foto sertifikat agar seluruh bingkai & teks terlihat utuh tanpa terpotong */
+    .portfolio-thumb.cert-frame {
+      background: #e9eff5;
+    }
+
+    .portfolio-thumb.cert-frame img {
+      object-fit: contain;
+      object-position: center;
+      padding: 10px;
+    }
+
+    /* Lapisan pelindung anti klik kanan/tahan & watermark */
+    .portfolio-thumb::after {
+      content: "VEKTOR INFRA SECURE";
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      color: rgba(255, 255, 255, 0.3);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+      transform: rotate(-18deg);
+      pointer-events: auto;
+    }
+
+    .portfolio-thumb.cert-frame::after {
+      color: rgba(11, 18, 32, 0.22);
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
     }
 
     .portfolio-tag {
       position: absolute;
       top: 12px;
       left: 12px;
-      z-index: 2;
+      z-index: 4;
       padding: 5px 10px;
-      background: rgba(11, 18, 32, 0.78);
+      background: rgba(11, 18, 32, 0.82);
       color: #fff;
       font-size: 11px;
       font-weight: 700;
       border-radius: 8px;
+    }
+
+    .thumb-fallback {
+      display: none;
+      position: relative;
+      z-index: 2;
     }
 
     .portfolio-body {
@@ -744,11 +809,12 @@
     /* Benefits */
     .benefit-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 20px;
     }
 
     .benefit {
+      min-width: 0;
       padding: 24px;
       border: 1px solid var(--line);
       border-radius: var(--radius);
@@ -796,11 +862,12 @@
 
     .steps {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 18px;
     }
 
     .step {
+      min-width: 0;
       padding: 24px 20px;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.12);
@@ -953,6 +1020,7 @@
       color: var(--green-dark);
       font-size: 22px;
       line-height: 1;
+      flex-shrink: 0;
     }
 
     .faq-list details[open] summary::after { content: "−"; }
@@ -1027,7 +1095,7 @@
     @media (max-width: 960px) {
       .hero-grid { gap: 32px; }
       .comparison-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .portfolio-grid { grid-template-columns: repeat(2, 1fr); }
+      .portfolio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .nav-links { gap: 15px; }
     }
 
@@ -1055,6 +1123,7 @@
 
       .nav-links.open { display: flex; }
       .nav-links a { padding: 11px 0; border-bottom: 1px solid #f2f5f8; }
+      .nav-links a:last-child { border-bottom: 0; }
       .nav-cta { display: none; }
 
       .hero { padding: 52px 0 60px; }
@@ -1076,7 +1145,7 @@
       }
 
       .icon-box { flex: 0 0 44px; margin: 0; }
-      .steps { grid-template-columns: repeat(2, 1fr); }
+      .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
       .coverage-box {
         flex-direction: column;
@@ -1141,7 +1210,7 @@
 
       <a class="btn btn-green nav-cta"
          href="https://wa.me/6281376385687?text=Halo%20Vektor%20Infra%20Secure%2C%20saya%20ingin%20konsultasi%20pemasangan%20CCTV."
-         target="_blank" rel="noopener">
+         target="_blank" rel="noopener noreferrer">
         Chat WhatsApp ↗
       </a>
 
@@ -1164,7 +1233,7 @@
           <div class="hero-actions">
             <a class="btn btn-green"
                href="https://wa.me/6281376385687?text=Halo%2C%20saya%20ingin%20konsultasi%20pemasangan%20CCTV."
-               target="_blank" rel="noopener">
+               target="_blank" rel="noopener noreferrer">
               Konsultasi Gratis via WA ↗
             </a>
             <a class="btn btn-outline" href="#paket">Lihat Daftar Paket</a>
@@ -1223,10 +1292,10 @@
         </div>
 
         <div class="system-tabs" role="tablist">
-          <button class="tab-btn active" data-system="dvr" role="tab" aria-selected="true">
+          <button type="button" class="tab-btn active" data-system="dvr" role="tab" aria-selected="true">
             Paket DVR (Kamera Analog HD) — Ekonomis
           </button>
-          <button class="tab-btn" data-system="nvr" role="tab" aria-selected="false">
+          <button type="button" class="tab-btn" data-system="nvr" role="tab" aria-selected="false">
             Paket NVR (Kamera IP) — Gambar Lebih Tajam
           </button>
         </div>
@@ -1255,7 +1324,7 @@
             </ul>
             <a class="btn btn-green"
                href="https://wa.me/6281376385687?text=Halo%2C%20saya%20tertarik%20Paket%20DVR%204%20Channel%20(Rp2.850.000)."
-               target="_blank" rel="noopener">Pesan Paket Ini</a>
+               target="_blank" rel="noopener noreferrer">Pesan Paket Ini</a>
           </article>
 
           <article class="compare-card">
@@ -1275,7 +1344,7 @@
             </ul>
             <a class="btn btn-dark"
                href="https://wa.me/6281376385687?text=Halo%2C%20saya%20tertarik%20Paket%20DVR%208%20Channel%20(Rp5.900.000)."
-               target="_blank" rel="noopener">Tanya Paket Ini</a>
+               target="_blank" rel="noopener noreferrer">Tanya Paket Ini</a>
           </article>
 
           <article class="compare-card">
@@ -1295,7 +1364,7 @@
             </ul>
             <a class="btn btn-dark"
                href="https://wa.me/6281376385687?text=Halo%2C%20saya%20tertarik%20Paket%20DVR%2016%20Channel."
-               target="_blank" rel="noopener">Tanya Paket Ini</a>
+               target="_blank" rel="noopener noreferrer">Tanya Paket Ini</a>
           </article>
 
           <article class="compare-card">
@@ -1315,12 +1384,12 @@
             </ul>
             <a class="btn btn-dark"
                href="https://wa.me/6281376385687?text=Halo%2C%20saya%20tertarik%20Paket%20DVR%2032%20Channel."
-               target="_blank" rel="noopener">Tanya Paket Ini</a>
+               target="_blank" rel="noopener noreferrer">Tanya Paket Ini</a>
           </article>
         </div>
 
-        <!-- Grid NVR (Hidden by default) -->
-        <div class="comparison-grid" id="grid-nvr" style="display: none;">
+        <!-- Grid NVR -->
+        <div class="comparison-grid is-hidden" id="grid-nvr">
           <article class="compare-card popular">
             <span class="badge-popular">Kualitas IP Cam</span>
             <div class="compare-heading">
@@ -1339,7 +1408,7 @@
             </ul>
             <a class="btn btn-green"
                href="https://wa.me/6281376385687?text=Halo%2C%20saya%20tertarik%20Paket%20NVR%204%20Channel%20(Rp4.200.000)."
-               target="_blank" rel="noopener">Pesan Paket Ini</a>
+               target="_blank" rel="noopener noreferrer">Pesan Paket Ini</a>
           </article>
 
           <article class="compare-card">
@@ -1359,7 +1428,7 @@
             </ul>
             <a class="btn btn-dark"
                href="https://wa.me/6281376385687?text=Halo%2C%20saya%20tertarik%20Paket%20NVR%208%20Channel."
-               target="_blank" rel="noopener">Tanya Paket Ini</a>
+               target="_blank" rel="noopener noreferrer">Tanya Paket Ini</a>
           </article>
 
           <article class="compare-card">
@@ -1379,7 +1448,7 @@
             </ul>
             <a class="btn btn-dark"
                href="https://wa.me/6281376385687?text=Halo%2C%20saya%20tertarik%20Paket%20NVR%2016%20Channel."
-               target="_blank" rel="noopener">Tanya Paket Ini</a>
+               target="_blank" rel="noopener noreferrer">Tanya Paket Ini</a>
           </article>
 
           <article class="compare-card">
@@ -1399,7 +1468,7 @@
             </ul>
             <a class="btn btn-dark"
                href="https://wa.me/6281376385687?text=Halo%2C%20saya%20tertarik%20Paket%20NVR%2032%20Channel."
-               target="_blank" rel="noopener">Tanya Paket Ini</a>
+               target="_blank" rel="noopener noreferrer">Tanya Paket Ini</a>
           </article>
         </div>
 
@@ -1424,9 +1493,11 @@
           <article class="portfolio-card">
             <div class="portfolio-thumb">
               <span class="portfolio-tag">Instalasi Lapangan</span>
-              <!-- Ganti src dengan foto asli hasil pemasangan Anda -->
-              <img src="./assets/proyek-1.jpg" alt="Hasil pemasangan kamera CCTV outdoor" onerror="this.style.display='none'">
-              <span>Foto Pemasangan Kamera Outdoor<br><small>(Upload ke ./assets/proyek-1.jpg)</small></span>
+              <img src="./assets/proyek-1.jpg"
+                   alt="Hasil pemasangan kamera CCTV outdoor"
+                   draggable="false"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+              <span class="thumb-fallback">Foto Pemasangan Kamera Outdoor<br><small>(Upload ke ./assets/proyek-1.jpg)</small></span>
             </div>
             <div class="portfolio-body">
               <h3>Pemasangan Kamera Outdoor & Pelindung Kabel</h3>
@@ -1437,9 +1508,11 @@
           <article class="portfolio-card">
             <div class="portfolio-thumb">
               <span class="portfolio-tag">Kerapian Panel</span>
-              <!-- Ganti src dengan foto rak/box DVR Anda -->
-              <img src="./assets/proyek-2.jpg" alt="Kerapian instalasi DVR dan power supply" onerror="this.style.display='none'">
-              <span>Foto Kerapian Box DVR & Kabel<br><small>(Upload ke ./assets/proyek-2.jpg)</small></span>
+              <img src="./assets/proyek-2.jpg"
+                   alt="Kerapian instalasi DVR dan power supply"
+                   draggable="false"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+              <span class="thumb-fallback">Foto Kerapian Box DVR & Kabel<br><small>(Upload ke ./assets/proyek-2.jpg)</small></span>
             </div>
             <div class="portfolio-body">
               <h3>Penataan DVR, Power Supply & Jalur Kabel</h3>
@@ -1448,11 +1521,13 @@
           </article>
 
           <article class="portfolio-card">
-            <div class="portfolio-thumb">
+            <div class="portfolio-thumb cert-frame">
               <span class="portfolio-tag">Sertifikasi Resmi</span>
-              <!-- Ganti src dengan foto sertifikat CCNA yang sudah disensor ID-nya -->
-              <img src="./assets/sertifikat-ccna.jpg" alt="Sertifikat Cisco CCNA" onerror="this.style.display='none'">
-              <span>Sertifikat Cisco CCNA<br><small>(Upload ke ./assets/sertifikat-ccna.jpg)</small></span>
+              <img src="./assets/sertifikat-ccna.jpg"
+                   alt="Sertifikat Cisco CCNA"
+                   draggable="false"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+              <span class="thumb-fallback">Sertifikat Cisco CCNA<br><small>(Upload ke ./assets/sertifikat-ccna.jpg)</small></span>
             </div>
             <div class="portfolio-body">
               <h3>Teknisi Tersertifikasi Cisco CCNA</h3>
@@ -1591,13 +1666,13 @@
             <div class="maps-actions">
               <a class="btn btn-dark"
                  href="https://www.google.com/maps/dir/?api=1&amp;destination=Jl.%20Telapak%20RT%20001%20RW%20001%2C%20Kel.%20Mulung%2C%20Kec.%20Driyorejo%2C%20Gresik%2C%20Jawa%20Timur%2061177&amp;travelmode=driving"
-                 target="_blank" rel="noopener">
+                 target="_blank" rel="noopener noreferrer">
                 Petunjuk Arah Maps ↗
               </a>
 
               <a class="btn btn-green"
                  href="https://www.google.com/maps/search/?api=1&amp;query=Vektor%20Infra%20Secure%2C%20Jl.%20Telapak%20RT%20001%20RW%20001%2C%20Kel.%20Mulung%2C%20Kec.%20Driyorejo%2C%20Gresik%2C%20Jawa%20Timur%2061177"
-                 target="_blank" rel="noopener">
+                 target="_blank" rel="noopener noreferrer">
                 Lihat Profil Google Maps ↗
               </a>
             </div>
@@ -1632,7 +1707,7 @@
           <p>Masih ragu menentukan spesifikasi kamera atau jumlah titik? Diskusikan langsung dengan teknisi kami.</p>
           <a class="btn btn-green"
              href="https://wa.me/6281376385687?text=Halo%2C%20saya%20ingin%20bertanya%20seputar%20pemasangan%20CCTV."
-             target="_blank" rel="noopener">
+             target="_blank" rel="noopener noreferrer">
             Tanya Teknisi via WA ↗
           </a>
         </div>
@@ -1676,7 +1751,7 @@
           </div>
           <a class="btn btn-green"
              href="https://wa.me/6281376385687?text=Halo%20Vektor%20Infra%20Secure%2C%20saya%20ingin%20konsultasi%20pemasangan%20CCTV.%20Lokasi%20saya%20di%20..."
-             target="_blank" rel="noopener">
+             target="_blank" rel="noopener noreferrer">
             Hubungi via WhatsApp ↗
           </a>
         </div>
@@ -1699,7 +1774,7 @@
   <a class="wa-float"
      href="https://wa.me/6281376385687?text=Halo%2C%20saya%20ingin%20konsultasi%20pemasangan%20CCTV."
      target="_blank"
-     rel="noopener"
+     rel="noopener noreferrer"
      aria-label="Chat Vektor Infra Secure melalui WhatsApp">
     <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
       <path d="M16.02 3C8.86 3 3.04 8.78 3.04 15.9c0 2.28.6 4.5 1.75 6.45L3 29l6.85-1.78a13.1 13.1 0 0 0 6.17 1.56h.01c7.15 0 12.97-5.79 12.97-12.9A12.84 12.84 0 0 0 16.02 3Zm0 23.59c-1.9 0-3.76-.51-5.38-1.48l-.39-.23-4.06 1.06 1.08-3.93-.25-.4a10.64 10.64 0 0 1-1.64-5.7c0-5.89 4.8-10.68 10.65-10.68 2.83 0 5.5 1.1 7.5 3.12a10.55 10.55 0 0 1 3.12 7.5c0 5.89-4.79 10.68-10.63 10.68Zm5.85-8c-.32-.16-1.9-.93-2.2-1.04-.3-.11-.51-.16-.72.16-.21.31-.83 1.04-1.02 1.25-.19.21-.38.23-.7.08-.32-.16-1.35-.5-2.57-1.58-.95-.84-1.59-1.88-1.78-2.2-.19-.31-.02-.48.14-.64.14-.14.32-.37.48-.55.16-.19.21-.32.32-.53.1-.21.05-.4-.03-.56-.08-.16-.72-1.73-.99-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.31-1.11 1.08-1.11 2.64s1.14 3.06 1.3 3.27c.16.21 2.24 3.4 5.42 4.77.76.33 1.35.53 1.81.68.76.24 1.45.21 2 .13.61-.09 1.9-.78 2.17-1.53.27-.76.27-1.41.19-1.54-.08-.14-.29-.22-.61-.38Z"/>
@@ -1714,18 +1789,27 @@
     const menuToggle = document.getElementById("menuToggle");
     const navLinks = document.getElementById("navLinks");
 
-    menuToggle.addEventListener("click", () => {
+    function closeMobileMenu() {
+      navLinks.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.textContent = "☰";
+    }
+
+    menuToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
       const isOpen = navLinks.classList.toggle("open");
-      menuToggle.setAttribute("aria-expanded", isOpen);
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
       menuToggle.textContent = isOpen ? "×" : "☰";
     });
 
     navLinks.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
-        navLinks.classList.remove("open");
-        menuToggle.setAttribute("aria-expanded", "false");
-        menuToggle.textContent = "☰";
-      });
+      link.addEventListener("click", closeMobileMenu);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (navLinks.classList.contains("open") && !navLinks.contains(e.target) && e.target !== menuToggle) {
+        closeMobileMenu();
+      }
     });
 
     // Tab Filter Paket DVR vs NVR
@@ -1752,13 +1836,19 @@
         systemGuide.innerHTML = guides[system];
 
         if (system === "dvr") {
-          gridDvr.style.display = "grid";
-          gridNvr.style.display = "none";
+          gridDvr.classList.remove("is-hidden");
+          gridNvr.classList.add("is-hidden");
         } else {
-          gridDvr.style.display = "none";
-          gridNvr.style.display = "grid";
+          gridDvr.classList.add("is-hidden");
+          gridNvr.classList.remove("is-hidden");
         }
       });
+    });
+
+    // Proteksi klik kanan & drag pada foto portofolio serta sertifikat
+    document.querySelectorAll(".portfolio-thumb").forEach((box) => {
+      box.addEventListener("contextmenu", (e) => e.preventDefault());
+      box.addEventListener("dragstart", (e) => e.preventDefault());
     });
   </script>
 </body>
